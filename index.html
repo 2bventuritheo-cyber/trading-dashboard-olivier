@@ -1212,6 +1212,7 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="fg"><label class="fl">Perte max (%)</label><input type="number" class="fi" id="acc-maxpct" step="0.01" placeholder="10" oninput="accCalc('max','pct')"></div>
       <div class="fg"><label class="fl">Perte max ($)</label><input type="number" class="fi" id="acc-maxusd" step="0.01" placeholder="10000" oninput="accCalc('max','usd')"></div>
     </div>
+    <div class="fg"><label class="fl">Perte journalière max ($)</label><input type="number" class="fi" id="acc-dailyusd" step="0.01" placeholder="400"></div>
     <div class="fg"><label class="fl">Solde actuel ($)</label><input type="number" class="fi" id="acc-start" step="0.01" placeholder="Laisser vide = solde initial"></div>
     <div class="fg"><label class="fl">Risque par défaut (%)</label><input type="number" class="fi" id="acc-defrisk" step="0.01" placeholder="0.5">
       <div style="font-size:10px;color:var(--muted);margin-top:6px">Utilisé pour les simulations SL/TP tant qu'aucun trade n'est encore assigné à ce compte</div>
@@ -1441,7 +1442,7 @@ function computeCote(setup) {
     info.innerHTML = `<div style="font-size:13px;font-weight:600;color:var(--dim)">En attente</div><div class="cote-desc">Valide les conditions pour obtenir ta cote</div>`;
     qa.classList.remove('show'); return;
   }
-  if (coreMissing >= 2) {
+  if (coreMissing >= 1) {
     box.classList.add('cote-NO');
     lett.textContent = 'Pas de trade';
     info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--red)">Setup invalidé</div><div class="cote-desc">${coreMissing} condition${coreMissing>1?'s':''} obligatoire${coreMissing>1?'s':''} manquante${coreMissing>1?'s':''}</div>`;
@@ -2056,6 +2057,9 @@ function computeAccountStats(acc) {
     rrSum += t.rrr;
   });
 
+  const _d = new Date();
+  const todayStr = `${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
+  const dailyPnl = +curve.slice(1).filter(c => c.date === todayStr).reduce((a, c) => a + c.pnl, 0).toFixed(2);
   const gainDollar = +(bal - acc.size).toFixed(2);
   const gainPct = acc.size ? gainDollar / acc.size * 100 : 0;
   const drawdown = +Math.max(0, acc.size - bal).toFixed(2);
@@ -2093,7 +2097,7 @@ function computeAccountStats(acc) {
   }
 
   const cstat = cs(ts);
-  return { ts, curve, balance: +bal.toFixed(2), gainDollar, gainPct, drawdown, winrate, avgRisk, avgRR, avgWinRR, nEff, wins, losses, be, slCount, tpCount, cstat };
+  return { dailyPnl, ts, curve, balance: +bal.toFixed(2), gainDollar, gainPct, drawdown, winrate, avgRisk, avgRR, avgWinRR, nEff, wins, losses, be, slCount, tpCount, cstat };
 }
 
 function accountStatus(acc, s) {
@@ -2203,6 +2207,20 @@ function renderAccountDetail() {
         <div style="font-size:10px;color:var(--muted);margin-top:6px">${st.maxPct.toFixed(1)}% de la perte max (${acc.maxLossPct || 0}%) utilisée</div>
       </div>
     </div>
+    ${acc.dailyLossDollar > 0 ? (() => {
+      const lossToday = Math.max(0, -s.dailyPnl);
+      const pct = Math.min(100, lossToday / acc.dailyLossDollar * 100);
+      const left = Math.max(0, acc.dailyLossDollar - lossToday);
+      const stop = left <= 0;
+      return `<div class="card" style="margin-bottom:16px${stop ? ';border-color:var(--red)' : ''}">
+        <div class="flex" style="justify-content:space-between;margin-bottom:8px">
+          <span class="label">Perte journalière (aujourd'hui)</span>
+          <span class="mono c-red fw7">${fmtUSD(lossToday)} / ${fmtUSD(acc.dailyLossDollar)}</span>
+        </div>
+        <div class="prog-wrap" style="height:8px"><div class="prog-bar" style="width:${pct}%;background:var(--red)"></div></div>
+        <div style="font-size:10px;color:${stop ? 'var(--red)' : 'var(--muted)'};margin-top:6px">${stop ? 'Limite journalière atteinte — stop trading pour aujourd\'hui' : 'Encore ' + fmtUSD(left) + ' de marge aujourd\'hui'}</div>
+      </div>`;
+    })() : ''}
 
     <div class="g2" style="margin-bottom:16px">
       <div class="card acc-danger-box" style="margin-bottom:0">
@@ -2541,6 +2559,7 @@ function openAccountModal(id) {
   document.getElementById('acc-objusd').value = acc ? acc.objDollar : '';
   document.getElementById('acc-maxpct').value = acc ? acc.maxLossPct : '';
   document.getElementById('acc-maxusd').value = acc ? acc.maxLossDollar : '';
+  document.getElementById('acc-dailyusd').value = acc && acc.dailyLossDollar ? acc.dailyLossDollar : '';
   document.getElementById('acc-start').value  = acc ? acc.startBalance : '';
   document.getElementById('acc-defrisk').value = acc ? acc.defaultRisk : '';
   document.getElementById('m-account').classList.add('on');
@@ -2561,6 +2580,7 @@ function saveAccount() {
     objDollar: parseFloat(document.getElementById('acc-objusd').value) || 0,
     maxLossPct: parseFloat(document.getElementById('acc-maxpct').value) || 0,
     maxLossDollar: parseFloat(document.getElementById('acc-maxusd').value) || 0,
+    dailyLossDollar: parseFloat(document.getElementById('acc-dailyusd').value) || 0,
     startBalance: startRaw !== '' ? parseFloat(startRaw) : size,
     defaultRisk: parseFloat(document.getElementById('acc-defrisk').value) || 0.5,
     createdAt: editing ? accounts.find(a => a.id === parseInt(idVal)).createdAt : new Date().toISOString(),

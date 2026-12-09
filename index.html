@@ -1188,11 +1188,13 @@ tr[onclick]:hover { background: var(--bg3); }
         </select>
       </div>
     </div>
+    <div class="fg" style="margin-top:4px"><label class="fl">Explication</label><textarea class="fta" id="t-com" placeholder="Explique ton trade..."></textarea></div>
+    <div class="fg"><label class="fl">Cause</label><textarea class="fta" id="t-cause" placeholder="Pourquoi le trade a gagné ou perdu..."></textarea></div>
+    <div class="fg"><label class="fl">Amélioration</label><textarea class="fta" id="t-amelio" placeholder="Ce que tu peux améliorer..."></textarea></div>
     <div class="g2" style="margin-top:4px">
       <div class="fg"><label class="fl">Plan respecté</label><select class="fi" id="t-plan" onchange="togglePlanCom()"><option value="">— Non renseigné —</option><option value="oui">Oui</option><option value="non">Non</option></select></div>
     </div>
     <div class="fg" id="fg-plan-com" style="display:none"><label class="fl">Pourquoi le plan n'a pas été respecté ?</label><textarea class="fta" id="t-plan-com" placeholder="Ce qui n'a pas été respecté et pourquoi..."></textarea></div>
-    <div class="fg" style="margin-top:4px"><label class="fl">Commentaire</label><textarea class="fta" id="t-com" placeholder="Ce que tu retiens de ce trade..."></textarea></div>
     <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:12px">
       <button class="btn btn-ghost" onclick="closeM()">Annuler</button>
       <button class="btn btn-primary" onclick="saveT()">Enregistrer</button>
@@ -1543,6 +1545,8 @@ function openEditTrade(id) {
   document.getElementById('t-ss-h1').value = t.ssH1 || '';
   document.getElementById('t-ss-m15').value = t.ssM15 || '';
   document.getElementById('t-com').value = t.com || '';
+  document.getElementById('t-cause').value = t.cause || '';
+  document.getElementById('t-amelio').value = t.amelio || '';
   document.getElementById('t-plan').value = t.planRespecte || '';
   document.getElementById('t-plan-com').value = t.planCom || '';
   togglePlanCom();
@@ -1567,7 +1571,7 @@ function openAdd(mode) {
   document.getElementById('t-mode').value = mode;
   document.getElementById('m-title').textContent = mode === 'reel' ? 'Nouveau trade réel' : 'Nouveau backtest';
   document.getElementById('t-date').value = new Date().toISOString().split('T')[0];
-  ['t-rrc','t-rrr','t-gain','t-pct','t-com','t-ss-d','t-ss-h4','t-ss-h1','t-ss-m15','t-liq','t-plan-com','t-cote'].forEach(id => document.getElementById(id).value = '');
+  ['t-rrc','t-rrr','t-gain','t-pct','t-com','t-cause','t-amelio','t-ss-d','t-ss-h4','t-ss-h1','t-ss-m15','t-liq','t-plan-com','t-cote'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('t-plan').value = '';
   togglePlanCom();
   const isReel = mode === 'reel';
@@ -1619,6 +1623,8 @@ function saveT() {
     ssH1: document.getElementById('t-ss-h1').value,
     ssM15: document.getElementById('t-ss-m15').value,
     com: document.getElementById('t-com').value,
+    cause: document.getElementById('t-cause').value,
+    amelio: document.getElementById('t-amelio').value,
     planRespecte: document.getElementById('t-plan').value,
     planCom: document.getElementById('t-plan').value === 'non' ? document.getElementById('t-plan-com').value : '',
     accountId: accVal !== '' ? parseInt(accVal) : null,
@@ -1778,14 +1784,22 @@ function renderTradeDetail(t) {
       ${acc ? `<div style="margin-top:14px"><div class="fl">Compte</div><div style="margin-top:4px">${acc.name}</div></div>` : ''}
     </div>
 
+    ${t.com ? `<div class="card">
+      <div class="label" style="margin-bottom:10px">Explication</div>
+      <div style="white-space:pre-wrap;line-height:1.6">${t.com}</div>
+    </div>` : ''}
+    ${t.cause ? `<div class="card">
+      <div class="label" style="margin-bottom:10px">Cause</div>
+      <div style="white-space:pre-wrap;line-height:1.6">${t.cause}</div>
+    </div>` : ''}
+    ${t.amelio ? `<div class="card">
+      <div class="label" style="margin-bottom:10px">Amélioration</div>
+      <div style="white-space:pre-wrap;line-height:1.6">${t.amelio}</div>
+    </div>` : ''}
+
     ${t.planRespecte ? `<div class="card">
       <div class="label" style="margin-bottom:10px">Plan respecté</div>
       <div style="line-height:1.6"><span class="badge ${t.planRespecte === 'oui' ? 'b-tp' : 'b-sl'}">${t.planRespecte === 'oui' ? 'Oui' : 'Non'}</span>${t.planRespecte === 'non' && t.planCom ? `<div style="white-space:pre-wrap;margin-top:8px">${t.planCom}</div>` : ''}</div>
-    </div>` : ''}
-
-    ${t.com ? `<div class="card">
-      <div class="label" style="margin-bottom:10px">Commentaire</div>
-      <div style="white-space:pre-wrap;line-height:1.6">${t.com}</div>
     </div>` : ''}
   `;
 }

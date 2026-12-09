@@ -616,29 +616,29 @@ tr[onclick]:hover { background: var(--bg3); }
 
   <!-- Setup selector -->
   <div class="setup-row">
-    <div class="setup-pill on" id="sp-day" onclick="selectSetup('day')">Setup 1 — Day Trading</div>
-    <div class="setup-pill"   id="sp-rob"  onclick="selectSetup('rob')">Setup 2 — ROB</div>
-    <div class="setup-pill paused" id="sp-scalp" title="En pause">Setup 3 — Scalping</div>
-    <div class="setup-pill" id="sp-intra" onclick="selectSetup('intra')">Setup 4 — Intraday</div>
+    <div class="setup-pill on" id="sp-day" onclick="selectSetup('day')">Setup — Order Block</div>
+    <div class="setup-pill"   id="sp-rob"  style="display:none" onclick="selectSetup('rob')">Setup 2 — ROB</div>
+    <div class="setup-pill paused" id="sp-scalp" style="display:none" title="En pause">Setup 3 — Scalping</div>
+    <div class="setup-pill" id="sp-intra" style="display:none" onclick="selectSetup('intra')">Setup 4 — Intraday</div>
   </div>
 
-  <!-- ── DAY TRADING ── -->
+  <!-- ── ORDER BLOCK ── -->
   <div id="cl-day">
     <div class="label" style="margin-bottom:10px">Conditions obligatoires</div>
     <div class="conds">
       <div class="cond unlocked" id="c-day-0" onclick="tickCond('day',0)">
         <div class="cond-cb"></div><div class="cond-n">01</div>
         <div class="cond-text">
-          <span class="cond-label">PD Array HTF / Liquidités importantes</span>
-          <span class="cond-desc">Dans un FVG ou BPR, ou une prise d'un Swing ou d'une Session</span>
+          <span class="cond-label">Prise de POI</span>
+          <span class="cond-desc">Le prix vient prendre un point d'intérêt (POI)</span>
         </div>
         <span class="ctag ctag-core">Core</span>
       </div>
       <div class="cond locked" id="c-day-1">
         <div class="cond-cb"></div><div class="cond-n">02</div>
         <div class="cond-text">
-          <span class="cond-label">Sens de la tendance HTF</span>
-          <span class="cond-desc">Bien tracer ses Swings pour définir sa tendance</span>
+          <span class="cond-label">BOS</span>
+          <span class="cond-desc">Cassure de structure (BOS) après la prise du POI</span>
         </div>
         <span class="ctag ctag-core">Core</span>
         <span class="lock-ic">&#128274;</span>
@@ -646,8 +646,8 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="cond locked" id="c-day-2">
         <div class="cond-cb"></div><div class="cond-n">03</div>
         <div class="cond-text">
-          <span class="cond-label">Premium / Discount</span>
-          <span class="cond-desc">Premium pour une vente, Discount pour un achat</span>
+          <span class="cond-label">Objectif HTF non touché</span>
+          <span class="cond-desc">Un objectif HTF est encore disponible et n'a pas été touché</span>
         </div>
         <span class="ctag ctag-core">Core</span>
         <span class="lock-ic">&#128274;</span>
@@ -655,51 +655,14 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="cond locked" id="c-day-3">
         <div class="cond-cb"></div><div class="cond-n">04</div>
         <div class="cond-text">
-          <span class="cond-label">OB M15 / M5</span>
-          <span class="cond-desc">L'OB doit être valide et prendre de la liquidité</span>
-        </div>
-        <span class="ctag ctag-core">Core</span>
-        <span class="lock-ic">&#128274;</span>
-      </div>
-      <div class="cond locked" id="c-day-4">
-        <div class="cond-cb"></div><div class="cond-n">05</div>
-        <div class="cond-text">
-          <span class="cond-label">MSS M15 / M5</span>
-          <span class="cond-desc">Bien tracer sa structure pour repérer le MSS — si la tendance est déjà bonne, pas besoin de MSS</span>
-        </div>
-        <span class="ctag ctag-core">Core</span>
-        <span class="lock-ic">&#128274;</span>
-      </div>
-      <div class="cond locked" id="c-day-5">
-        <div class="cond-cb"></div><div class="cond-n">06</div>
-        <div class="cond-text">
-          <span class="cond-label">Horaires Killzones</span>
-          <span class="cond-desc">Trade entre 8h–18h, pas avant, pas après</span>
+          <span class="cond-label">Validation FVG</span>
+          <span class="cond-desc">Le mouvement valide l'Order Block en laissant du FVG</span>
         </div>
         <span class="ctag ctag-core">Core</span>
         <span class="lock-ic">&#128274;</span>
       </div>
     </div>
-
-    <div class="label" style="margin:14px 0 8px">Conditions optionnelles (+Qualité)</div>
-    <div class="conds">
-      <div class="cond unlocked" id="c-day-6" onclick="tickCond('day',6)">
-        <div class="cond-cb"></div><div class="cond-n">07</div>
-        <div class="cond-text">
-          <span class="cond-label">Liquidité pertinente</span>
-          <span class="cond-desc">L'OB prend une liquidité pertinente — un Swing ou des Equal</span>
-        </div>
-        <span class="ctag ctag-opt">+Qualité</span>
-      </div>
-      <div class="cond unlocked" id="c-day-7" onclick="tickCond('day',7)">
-        <div class="cond-cb"></div><div class="cond-n">08</div>
-        <div class="cond-text">
-          <span class="cond-label">L'OB laisse du FVG</span>
-          <span class="cond-desc">L'OB se valide en laissant du FVG</span>
-        </div>
-        <span class="ctag ctag-opt">+Qualité</span>
-      </div>
-    </div>
+    <div class="cond-desc" style="margin:12px 0 0;color:var(--muted)">Règles : Nasdaq uniquement · 7h–21h · risque 0.5% par trade</div>
 
     <div class="cote-box cote-empty" id="cote-day" style="margin-top:18px">
       <div class="cote-letter">—</div>
@@ -933,7 +896,7 @@ tr[onclick]:hover { background: var(--bg3); }
 
   <div class="g2">
     <div class="card">
-      <div class="label" style="margin-bottom:12px">Setup 1 — Day Trading</div>
+      <div class="label" style="margin-bottom:12px">Setup — Order Block</div>
       <div class="flex" style="justify-content:space-between;align-items:baseline">
         <span id="bt-d-n" class="stat-val c-accent mono">0</span>
         <span class="c-muted" style="font-size:11px">/ 100 objectif</span>
@@ -947,7 +910,7 @@ tr[onclick]:hover { background: var(--bg3); }
         <div class="stat-box" id="pd100" style="padding:8px 10px;text-align:center"><div style="font-size:13px;font-weight:800;color:var(--muted)">100</div><div style="font-size:8px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em">Validation</div></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" style="display:none">
       <div class="label" style="margin-bottom:12px">Setup 2 — ROB</div>
       <div class="flex" style="justify-content:space-between;align-items:baseline">
         <span id="bt-s-n" class="stat-val c-accent mono">0</span>
@@ -962,7 +925,7 @@ tr[onclick]:hover { background: var(--bg3); }
         <div class="stat-box" id="ps100" style="padding:8px 10px;text-align:center"><div style="font-size:13px;font-weight:800;color:var(--muted)">100</div><div style="font-size:8px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em">Validation</div></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" style="display:none">
       <div class="label" style="margin-bottom:12px">Setup 4 — Intraday</div>
       <div class="flex" style="justify-content:space-between;align-items:baseline">
         <span id="bt-i-n" class="stat-val c-accent mono">0</span>
@@ -1001,7 +964,7 @@ tr[onclick]:hover { background: var(--bg3); }
     <div class="label" style="margin-bottom:14px">Critères de validation</div>
     <div class="scroll">
       <table>
-        <thead><tr><th>Critère</th><th>Seuil</th><th>Day Trading</th><th>Scalping</th><th>Intraday</th></tr></thead>
+        <thead><tr><th>Critère</th><th>Seuil</th><th>Order Block</th></tr></thead>
         <tbody id="val-tbody"></tbody>
       </table>
     </div>
@@ -1025,9 +988,9 @@ tr[onclick]:hover { background: var(--bg3); }
       <div style="display:flex;gap:4px;align-items:center;margin-left:8px">
         <span style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-right:2px">Setup</span>
         <button class="btn btn-ghost btn-sm btn-active" id="ss-all" data-val="all" onclick="filterSS('all')">Tous</button>
-        <button class="btn btn-ghost btn-sm"            id="ss-day" data-val="day" onclick="filterSS('day')">Day</button>
-        <button class="btn btn-ghost btn-sm"            id="ss-rob" data-val="rob" onclick="filterSS('rob')">ROB</button>
-        <button class="btn btn-ghost btn-sm"            id="ss-intra" data-val="intra" onclick="filterSS('intra')">Intraday</button>
+        <button class="btn btn-ghost btn-sm"            id="ss-day" data-val="day" onclick="filterSS('day')">Order Block</button>
+        <button class="btn btn-ghost btn-sm"            id="ss-rob" style="display:none" data-val="rob" onclick="filterSS('rob')">ROB</button>
+        <button class="btn btn-ghost btn-sm"            id="ss-intra" style="display:none" data-val="intra" onclick="filterSS('intra')">Intraday</button>
       </div>
     </div>
   </div>
@@ -1158,18 +1121,16 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="fg"><label class="fl">Date *</label><input type="date" class="fi" id="t-date"></div>
       <div class="fg"><label class="fl">Actif *</label>
         <select class="fs" id="t-actif">
-          <option value="DJ30">DJ30 — Dow Jones</option>
           <option value="NAS100">NAS100 — Nasdaq</option>
+          <option value="DJ30">DJ30 — Dow Jones</option>
           <option value="SP500">SP500 — S&amp;P 500</option>
           <option value="DAX">DAX</option>
         </select>
       </div>
       <div class="fg"><label class="fl">Setup</label>
         <select class="fs" id="t-setup">
-          <option value="Setup 1 - Day">Setup 1 — Day Trading</option>
-          <option value="Setup 2 - ROB">Setup 2 — ROB</option>
-          <option value="Setup 4 - Intraday">Setup 4 — Intraday</option>
-        </select>
+          <option value="Setup 1 - Day">Order Block</option>
+                  </select>
       </div>
       <div class="fg"><label class="fl">Sens *</label>
         <select class="fs" id="t-sens">
@@ -1219,7 +1180,7 @@ tr[onclick]:hover { background: var(--bg3); }
           <option value="">— Aucun —</option>
         </select>
       </div>
-      <div class="fg" id="fg-risque" style="display:none"><label class="fl">Risque %</label><input type="number" class="fi" id="t-risque" step="0.01" placeholder="0.25"></div>
+      <div class="fg" id="fg-risque" style="display:none"><label class="fl">Risque %</label><input type="number" class="fi" id="t-risque" step="0.01" placeholder="0.5"></div>
     </div>
     <div class="g2" style="margin-top:4px">
       <div class="fg"><label class="fl">Plan respecté</label><select class="fi" id="t-plan" onchange="togglePlanCom()"><option value="">— Non renseigné —</option><option value="oui">Oui</option><option value="non">Non</option></select></div>
@@ -1252,7 +1213,7 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="fg"><label class="fl">Perte max ($)</label><input type="number" class="fi" id="acc-maxusd" step="0.01" placeholder="10000" oninput="accCalc('max','usd')"></div>
     </div>
     <div class="fg"><label class="fl">Solde actuel ($)</label><input type="number" class="fi" id="acc-start" step="0.01" placeholder="Laisser vide = solde initial"></div>
-    <div class="fg"><label class="fl">Risque par défaut (%)</label><input type="number" class="fi" id="acc-defrisk" step="0.01" placeholder="0.25">
+    <div class="fg"><label class="fl">Risque par défaut (%)</label><input type="number" class="fi" id="acc-defrisk" step="0.01" placeholder="0.5">
       <div style="font-size:10px;color:var(--muted);margin-top:6px">Utilisé pour les simulations SL/TP tant qu'aucun trade n'est encore assigné à ce compte</div>
     </div>
     <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:12px">
@@ -1329,9 +1290,9 @@ let calY  = new Date().getFullYear();
 let calMo = new Date().getMonth();
 let chartRR = null;
 
-const CORE_COUNT = { day: 6, rob: 5, intra: 5 };
-const COND_COUNT = { day: 8, rob: 7, intra: 7 };
-const OPT_START  = { day: 6, rob: 5, intra: 5 };
+const CORE_COUNT = { day: 4, rob: 5, intra: 5 };
+const COND_COUNT = { day: 4, rob: 7, intra: 7 };
+const OPT_START  = { day: 4, rob: 5, intra: 5 };
 
 // ─── SESSIONS ────────────────────────────────────────────────────
 const SESS_DEF = [
@@ -1489,18 +1450,18 @@ function computeCote(setup) {
   if (coreMissing === 1) {
     box.classList.add('cote-B');
     lett.textContent = 'B';
-    info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--orange)">Cote B</div><div class="cote-desc">1 core manquant — risque réduit : 0.125%</div>`;
+    info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--orange)">Cote B</div><div class="cote-desc">1 core manquant — risque réduit : 0.25%</div>`;
     qa.classList.add('show'); return;
   }
   if (optChecked === optTotal) {
     box.classList.add('cote-AP');
     lett.textContent = 'A+';
-    info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--gold)">Cote A+</div><div class="cote-desc">Setup parfait — risque standard : 0.25%</div>`;
+    info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--gold)">Cote A+</div><div class="cote-desc">Toutes les conditions validées — risque standard : 0.5%</div>`;
     qa.classList.add('show'); return;
   }
   box.classList.add('cote-A');
   lett.textContent = 'A';
-  info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--accent)">Cote A</div><div class="cote-desc">Toutes les cores validées — risque standard : 0.25%</div>`;
+  info.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--accent)">Cote A</div><div class="cote-desc">Toutes les conditions validées — risque standard : 0.5%</div>`;
   qa.classList.add('show');
 }
 
@@ -1538,7 +1499,7 @@ function quickAdd(setup) {
     document.getElementById('t-setup').value = setup === 'day' ? 'Setup 1 - Day' : setup === 'rob' ? 'Setup 2 - ROB' : 'Setup 4 - Intraday';
     if (['A+','A','B'].includes(cote)) {
       document.getElementById('t-cote').value = cote;
-      if (currentMode === 'reel') document.getElementById('t-risque').value = cote === 'B' ? '0.125' : '0.25';
+      if (currentMode === 'reel') document.getElementById('t-risque').value = cote === 'B' ? '0.25' : '0.5';
     }
   }, 50);
 }
@@ -1688,7 +1649,7 @@ function renderAssignList() {
   tbody.innerHTML = list.map(t => {
     const checked = t.accountId === assignAccountId ? 'checked' : '';
     const sB = t.statut === 'TP' ? 'b-tp' : t.statut === 'SL' ? 'b-sl' : 'b-be';
-    const riskVal = (t.risque != null && t.risque !== '') ? t.risque : (acc.defaultRisk || 0.25);
+    const riskVal = (t.risque != null && t.risque !== '') ? t.risque : (acc.defaultRisk || 0.5);
     return `<tr>
       <td><input type="checkbox" id="asg-${t.id}" ${checked} style="width:16px;height:16px;accent-color:var(--accent)"></td>
       <td class="mono">${t.date}</td>
@@ -1710,7 +1671,7 @@ function saveAssignTrades() {
     if (!cb) return;
     if (cb.checked) {
       const riskInput = document.getElementById('asg-risk-' + t.id);
-      const riskVal = parseFloat(riskInput.value) || (acc.defaultRisk || 0.25);
+      const riskVal = parseFloat(riskInput.value) || (acc.defaultRisk || 0.5);
       t.accountId = assignAccountId;
       t.risque = riskVal;
       changed = true;
@@ -1745,7 +1706,7 @@ function deleteTradeFromDetail() {
 }
 function renderTradeDetail(t) {
   const acc = t.accountId != null ? accounts.find(a => a.id === t.accountId) : null;
-  const setupLbl = t.setup === 'Setup 1 - Day' ? 'Day Trading' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : t.setup === 'Setup 2 - Scalp' ? 'Scalp' : (t.setup || '—');
+  const setupLbl = t.setup === 'Setup 1 - Day' ? 'Order Block' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : t.setup === 'Setup 2 - Scalp' ? 'Scalp' : (t.setup || '—');
   const sB = t.statut === 'TP' ? 'b-tp' : t.statut === 'SL' ? 'b-sl' : 'b-be';
   const cB = t.cote === 'A+' ? 'b-ap' : t.cote === 'A' ? 'b-a' : 'b-b';
   const sCl = t.sens === 'Achat' ? 'c-green' : 'c-red';
@@ -1837,7 +1798,7 @@ function rowJ(t) {
     <td class="mono">${t.date}</td>
     <td class="fw7">${t.actif}</td>
     <td class="${sCl} fw7" style="font-size:12px">${t.sens}</td>
-    <td class="c-muted" style="font-size:11px">${t.setup === 'Setup 1 - Day' ? 'Day' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp'}</td>
+    <td class="c-muted" style="font-size:11px">${t.setup === 'Setup 1 - Day' ? 'OB' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp'}</td>
     <td class="c-muted" style="font-size:11px">${t.kz || '—'}</td>
     <td class="mono c-muted" style="font-size:11px">${t.heure || '—'}</td>
     <td>${rrCell(t.rrr)}</td>
@@ -1859,7 +1820,7 @@ function rowBT(t) {
     <td class="mono">${t.date}</td>
     <td class="fw7">${t.actif}</td>
     <td class="${sCl} fw7" style="font-size:12px">${t.sens}</td>
-    <td class="c-muted" style="font-size:11px">${t.setup === 'Setup 1 - Day' ? 'Day' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp'}</td>
+    <td class="c-muted" style="font-size:11px">${t.setup === 'Setup 1 - Day' ? 'OB' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp'}</td>
     <td class="c-muted" style="font-size:11px">${t.kz || '—'}</td>
     <td class="c-muted mono" style="font-size:11px">${t.tfa || '—'}</td>
     <td class="c-muted mono" style="font-size:11px">${t.tfe || '—'}</td>
@@ -1921,7 +1882,7 @@ function renderBT() {
       const ok = c.ok(list);
       return `<td style="color:${ok ? 'var(--green)' : 'var(--red)'};" class="fw7 mono">${c.v(list)} <span style="opacity:.5">${ok ? '✓' : '✗'}</span></td>`;
     };
-    return `<tr><td>${c.n}</td><td class="c-muted">${c.s}</td>${cell(day)}${cell(scalp)}${cell(intra)}</tr>`;
+    return `<tr><td>${c.n}</td><td class="c-muted">${c.s}</td>${cell(day)}</tr>`;
   }).join('');
 }
 
@@ -2108,7 +2069,7 @@ function computeAccountStats(acc) {
   let slCount = 0;
   if (acc.maxLossDollar > 0) {
     let simBal = bal;
-    const riskForSim = avgRisk > 0 ? avgRisk : (acc.defaultRisk || 0.25);
+    const riskForSim = avgRisk > 0 ? avgRisk : (acc.defaultRisk || 0.5);
     while (slCount < 500) {
       const dd = Math.max(0, acc.size - simBal);
       if (dd >= acc.maxLossDollar) break;
@@ -2120,7 +2081,7 @@ function computeAccountStats(acc) {
   let tpCount = 0;
   if (acc.objDollar > 0) {
     let simBal2 = bal;
-    const riskForSim = avgRisk > 0 ? avgRisk : (acc.defaultRisk || 0.25);
+    const riskForSim = avgRisk > 0 ? avgRisk : (acc.defaultRisk || 0.5);
     const rrForSim = avgWinRR > 0 ? avgWinRR : 2;
     while (tpCount < 500) {
       const g = simBal2 - acc.size;
@@ -2246,7 +2207,7 @@ function renderAccountDetail() {
     <div class="g2" style="margin-bottom:16px">
       <div class="card acc-danger-box" style="margin-bottom:0">
         <div class="stat-val c-red mono">${s.slCount >= 500 ? '∞' : s.slCount}</div>
-        <div class="stat-lbl">SL restants avant Max Loss <span class="c-muted">(à ${s.avgRisk ? s.avgRisk.toFixed(2) : (acc.defaultRisk || 0.25).toFixed(2)}% de risque)</span></div>
+        <div class="stat-lbl">SL restants avant Max Loss <span class="c-muted">(à ${s.avgRisk ? s.avgRisk.toFixed(2) : (acc.defaultRisk || 0.5).toFixed(2)}% de risque)</span></div>
       </div>
       <div class="card acc-good-box" style="margin-bottom:0">
         <div class="stat-val c-green mono">${s.tpCount >= 500 ? '∞' : s.tpCount}</div>
@@ -2311,7 +2272,7 @@ function renderAccTradesTable(s) {
     const pnlCl = pnl >= 0 ? 'c-green' : 'c-red';
     const sB = t.statut === 'TP' ? 'b-tp' : t.statut === 'SL' ? 'b-sl' : 'b-be';
     const cB = t.cote === 'A+' ? 'b-ap' : t.cote === 'A' ? 'b-a' : 'b-b';
-    const setupLbl = t.setup === 'Setup 1 - Day' ? 'Day' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp';
+    const setupLbl = t.setup === 'Setup 1 - Day' ? 'OB' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp';
     return `<tr onclick="openTradeDetail(${t.id})" style="cursor:pointer">
       <td class="c-muted mono" style="font-size:11px">${t.id}</td>
       <td class="mono">${t.date}</td>
@@ -2601,7 +2562,7 @@ function saveAccount() {
     maxLossPct: parseFloat(document.getElementById('acc-maxpct').value) || 0,
     maxLossDollar: parseFloat(document.getElementById('acc-maxusd').value) || 0,
     startBalance: startRaw !== '' ? parseFloat(startRaw) : size,
-    defaultRisk: parseFloat(document.getElementById('acc-defrisk').value) || 0.25,
+    defaultRisk: parseFloat(document.getElementById('acc-defrisk').value) || 0.5,
     createdAt: editing ? accounts.find(a => a.id === parseInt(idVal)).createdAt : new Date().toISOString(),
   };
   accounts = editing ? accounts.map(a => a.id === acc.id ? acc : a) : [...accounts, acc];

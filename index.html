@@ -1118,8 +1118,8 @@ tr[onclick]:hover { background: var(--bg3); }
     </div>
     <input type="hidden" id="t-mode"><input type="hidden" id="t-cote">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="fg"><label class="fl">Date *</label><input type="date" class="fi" id="t-date"></div>
-      <div class="fg"><label class="fl">Actif *</label>
+      <div class="fg"><label class="fl">Date</label><input type="date" class="fi" id="t-date"></div>
+      <div class="fg"><label class="fl">Actif</label>
         <select class="fs" id="t-actif">
           <option value="NAS100">NAS100 — Nasdaq</option>
           <option value="DJ30">DJ30 — Dow Jones</option>
@@ -1133,7 +1133,7 @@ tr[onclick]:hover { background: var(--bg3); }
           <option value="OB+AMD">OB + AMD</option>
         </select>
       </div>
-      <div class="fg"><label class="fl">Sens *</label>
+      <div class="fg"><label class="fl">Sens</label>
         <select class="fs" id="t-sens">
           <option value="Achat">Achat (Long)</option>
           <option value="Vente">Vente (Short)</option>
@@ -1167,7 +1167,7 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="fg"><label class="fl">Gain / Perte réel ($)</label><input type="number" class="fi" id="t-gain" step="0.01" placeholder="ex: 150 ou -80">
         <div style="font-size:10px;color:var(--muted);margin-top:6px">Optionnel — si rempli, remplace le calcul via RR pour l'accumulation sur les comptes et le backtest (prend en compte le spread)</div>
       </div>
-      <div class="fg"><label class="fl">Statut *</label>
+      <div class="fg"><label class="fl">Statut</label>
         <select class="fs" id="t-statut">
           <option value="TP1">TP1</option><option value="TP2">TP2</option><option value="SL">SL</option>
           <option value="BE">BE</option><option value="BE sans gain">BE sans gain</option>
@@ -1176,7 +1176,7 @@ tr[onclick]:hover { background: var(--bg3); }
       </div>
       <div class="fg"><label class="fl">Résultat (%)</label><input type="number" class="fi" id="t-pct" step="0.01" placeholder="ex: 1.5 ou -0.5"></div>
       <div class="fg"><label class="fl">RR Cible</label><input type="number" class="fi" id="t-rrc" step="0.01" placeholder="2.00"></div>
-      <div class="fg"><label class="fl">RR Réalisé *</label><input type="number" class="fi" id="t-rrr" step="0.01" placeholder="ex: 2.00 ou -1"></div>
+      <div class="fg"><label class="fl">RR Réalisé</label><input type="number" class="fi" id="t-rrr" step="0.01" placeholder="ex: 2.00 ou -1"></div>
       <div class="fg"><label class="fl">Liquidité visée</label><input type="text" class="fi" id="t-liq" placeholder="PDL, London low..."></div>
       <div class="fg"><label class="fl">Screenshot Daily</label><input type="url" class="fi" id="t-ss-d" placeholder="https://tradingview.com/x/..."></div>
       <div class="fg"><label class="fl">Screenshot H4</label><input type="url" class="fi" id="t-ss-h4" placeholder="https://tradingview.com/x/..."></div>
@@ -1593,10 +1593,9 @@ function setupLabel(t) { return t.setup === 'OB+AMD' ? 'OB + AMD' : t.setup === 
 
 // ─── SAVE ─────────────────────────────────────────────────────────
 function saveT() {
-  const date = document.getElementById('t-date').value;
+  const date = document.getElementById('t-date').value || new Date().toISOString().split('T')[0];
   const rrr  = document.getElementById('t-rrr').value;
   const gainVal = document.getElementById('t-gain').value;
-  if (!date || rrr === '') { alert('Date et RR réalisé obligatoires.'); return; }
   const mode = document.getElementById('t-mode').value;
   const accVal  = mode === 'reel' ? document.getElementById('t-account').value : '';
   const riskVal = mode === 'reel' ? document.getElementById('t-risque').value : '';
@@ -1614,7 +1613,7 @@ function saveT() {
     pct: document.getElementById('t-pct').value !== '' ? parseFloat(document.getElementById('t-pct').value) : null,
     heure: document.getElementById('t-heure').value,
     rrc: parseFloat(document.getElementById('t-rrc').value) || 0,
-    rrr: parseFloat(rrr),
+    rrr: rrr !== '' ? parseFloat(rrr) : 0,
     statut: document.getElementById('t-statut').value,
     cote: document.getElementById('t-cote').value,
     liq: document.getElementById('t-liq').value,

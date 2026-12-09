@@ -2084,7 +2084,9 @@ function renderStats() {
 // ─── COMPTES ─────────────────────────────────────────────────────
 function fmtUSD(v) {
   v = v || 0;
-  return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 });
+  const n = Math.round(Math.abs(v) * 100) / 100;
+  const dec = Number.isInteger(n) ? 0 : 2;
+  return (v < 0 ? '-' : '') + '$' + n.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
 function populateAccountSelect() {

@@ -872,7 +872,7 @@ tr[onclick]:hover { background: var(--bg3); }
       <table>
         <thead><tr>
           <th>#</th><th>Date</th><th>Actif</th><th>Sens</th><th>Setup</th>
-          <th>Session</th><th>Heure</th><th>RR réalisé</th><th>Statut</th><th>Cote</th><th>Notes</th><th></th>
+          <th>Killzone</th><th>Heure</th><th>RR réalisé</th><th>Statut</th><th>Cote</th><th>Notes</th><th></th>
         </tr></thead>
         <tbody id="tbody-reel"></tbody>
       </table>
@@ -948,7 +948,7 @@ tr[onclick]:hover { background: var(--bg3); }
       <table>
         <thead><tr>
           <th>#</th><th>Date</th><th>Actif</th><th>Sens</th><th>Setup</th>
-          <th>Session</th><th>TF Ana.</th><th>TF Ent.</th><th>Heure</th>
+          <th>Killzone</th><th>Échelle</th><th>Daily profile</th><th>Heure</th>
           <th>RR cible</th><th>RR réal.</th><th>Statut</th><th>Cote</th><th>Note</th><th></th>
         </tr></thead>
         <tbody id="tbody-bt"></tbody>
@@ -1129,8 +1129,9 @@ tr[onclick]:hover { background: var(--bg3); }
       </div>
       <div class="fg"><label class="fl">Setup</label>
         <select class="fs" id="t-setup">
-          <option value="Setup 1 - Day">Order Block</option>
-                  </select>
+          <option value="Setup 1 - Day">OB</option>
+          <option value="OB+AMD">OB + AMD</option>
+        </select>
       </div>
       <div class="fg"><label class="fl">Sens *</label>
         <select class="fs" id="t-sens">
@@ -1138,25 +1139,32 @@ tr[onclick]:hover { background: var(--bg3); }
           <option value="Vente">Vente (Short)</option>
         </select>
       </div>
-      <div class="fg"><label class="fl">Session</label>
+      <div class="fg" id="fg-risque" style="display:none"><label class="fl">Risque %</label><input type="number" class="fi" id="t-risque" step="0.01" placeholder="0.5"></div>
+      <div class="fg"><label class="fl">Échelle setup</label>
+        <select class="fs" id="t-echelle">
+          <option value="M15">M15</option>
+          <option value="H1">H1</option>
+          <option value="H4/M15">H4 / M15</option>
+          <option value="H1/Daily">H1 / Daily</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Killzone</label>
         <select class="fs" id="t-kz">
-          <option value="London">Londres</option>
-          <option value="NY">New York</option>
-          <option value="Asian">Asiatique</option>
-        </select>
-      </div>
-      <div class="fg"><label class="fl">TF Analyse</label>
-        <select class="fs" id="t-tfa">
-          <option value="H4">H4</option><option value="H1">H1</option>
-          <option value="M15">M15</option><option value="M5">M5</option>
-        </select>
-      </div>
-      <div class="fg"><label class="fl">TF Entrée</label>
-        <select class="fs" id="t-tfe">
-          <option value="M15">M15</option><option value="M5">M5</option><option value="M1">M1</option>
+          <option value="Asia">Asia</option>
+          <option value="London">London</option>
+          <option value="NY">NY</option>
         </select>
       </div>
       <div class="fg"><label class="fl">Heure</label><input type="time" class="fi" id="t-heure"></div>
+      <div class="fg"><label class="fl">Daily profile</label>
+        <select class="fs" id="t-dp">
+          <option value="London reversal">London reversal</option>
+          <option value="NY reversal">NY reversal</option>
+          <option value="NY manip">NY manip</option>
+          <option value="Aucun">Aucun</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Résultat (%)</label><input type="number" class="fi" id="t-pct" step="0.01" placeholder="ex: 1.5 ou -0.5"></div>
       <div class="fg"><label class="fl">RR Cible</label><input type="number" class="fi" id="t-rrc" step="0.01" placeholder="2.00"></div>
       <div class="fg"><label class="fl">RR Réalisé *</label><input type="number" class="fi" id="t-rrr" step="0.01" placeholder="ex: 2.00 ou -1"></div>
       <div class="fg"><label class="fl">Gain / Perte réel ($)</label><input type="number" class="fi" id="t-gain" step="0.01" placeholder="ex: 150 ou -80">
@@ -1180,7 +1188,6 @@ tr[onclick]:hover { background: var(--bg3); }
           <option value="">— Aucun —</option>
         </select>
       </div>
-      <div class="fg" id="fg-risque" style="display:none"><label class="fl">Risque %</label><input type="number" class="fi" id="t-risque" step="0.01" placeholder="0.5"></div>
     </div>
     <div class="g2" style="margin-top:4px">
       <div class="fg"><label class="fl">Plan respecté</label><select class="fi" id="t-plan" onchange="togglePlanCom()"><option value="">— Non renseigné —</option><option value="oui">Oui</option><option value="non">Non</option></select></div>
@@ -1522,8 +1529,9 @@ function openEditTrade(id) {
   document.getElementById('t-setup').value = t.setup;
   document.getElementById('t-sens').value = t.sens;
   document.getElementById('t-kz').value = t.kz;
-  document.getElementById('t-tfa').value = t.tfa;
-  document.getElementById('t-tfe').value = t.tfe;
+  document.getElementById('t-echelle').value = t.echelle || 'M15';
+  document.getElementById('t-dp').value = t.dp || 'Aucun';
+  document.getElementById('t-pct').value = t.pct != null ? t.pct : '';
   document.getElementById('t-heure').value = t.heure || '';
   document.getElementById('t-rrc').value = t.rrc != null ? t.rrc : '';
   document.getElementById('t-rrr').value = t.rrr != null ? t.rrr : '';
@@ -1558,7 +1566,7 @@ function openAdd(mode) {
   document.getElementById('t-mode').value = mode;
   document.getElementById('m-title').textContent = mode === 'reel' ? 'Nouveau trade réel' : 'Nouveau backtest';
   document.getElementById('t-date').value = new Date().toISOString().split('T')[0];
-  ['t-rrc','t-rrr','t-gain','t-com','t-ss-tfa','t-ss-tfe','t-liq','t-plan-com'].forEach(id => document.getElementById(id).value = '');
+  ['t-rrc','t-rrr','t-gain','t-pct','t-com','t-ss-tfa','t-ss-tfe','t-liq','t-plan-com'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('t-plan').value = '';
   togglePlanCom();
   const isReel = mode === 'reel';
@@ -1572,6 +1580,8 @@ function openAdd(mode) {
   document.getElementById('m-add').classList.add('on');
 }
 function closeM() { document.getElementById('m-add').classList.remove('on'); }
+
+function setupLabel(t) { return t.setup === 'OB+AMD' ? 'OB + AMD' : t.setup === 'Setup 1 - Day' ? 'OB' : (t.setup || '—'); }
 
 // ─── SAVE ─────────────────────────────────────────────────────────
 function saveT() {
@@ -1591,8 +1601,9 @@ function saveT() {
     setup: document.getElementById('t-setup').value,
     sens: document.getElementById('t-sens').value,
     kz: document.getElementById('t-kz').value,
-    tfa: document.getElementById('t-tfa').value,
-    tfe: document.getElementById('t-tfe').value,
+    echelle: document.getElementById('t-echelle').value,
+    dp: document.getElementById('t-dp').value,
+    pct: document.getElementById('t-pct').value !== '' ? parseFloat(document.getElementById('t-pct').value) : null,
     heure: document.getElementById('t-heure').value,
     rrc: parseFloat(document.getElementById('t-rrc').value) || 0,
     rrr: parseFloat(rrr),
@@ -1707,7 +1718,7 @@ function deleteTradeFromDetail() {
 }
 function renderTradeDetail(t) {
   const acc = t.accountId != null ? accounts.find(a => a.id === t.accountId) : null;
-  const setupLbl = t.setup === 'Setup 1 - Day' ? 'Order Block' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : t.setup === 'Setup 2 - Scalp' ? 'Scalp' : (t.setup || '—');
+  const setupLbl = setupLabel(t);
   const sB = t.statut === 'TP' ? 'b-tp' : t.statut === 'SL' ? 'b-sl' : 'b-be';
   const cB = t.cote === 'A+' ? 'b-ap' : t.cote === 'A' ? 'b-a' : 'b-b';
   const sCl = t.sens === 'Achat' ? 'c-green' : 'c-red';
@@ -1751,9 +1762,10 @@ function renderTradeDetail(t) {
       <div class="label" style="margin-bottom:12px">Contexte</div>
       <div class="g2">
         <div><div class="fl">Setup</div><div style="margin-top:4px">${setupLbl}</div></div>
-        <div><div class="fl">Session</div><div style="margin-top:4px">${t.kz || '—'}</div></div>
-        <div><div class="fl">TF Analyse</div><div style="margin-top:4px">${t.tfa || '—'}</div></div>
-        <div><div class="fl">TF Entrée</div><div style="margin-top:4px">${t.tfe || '—'}</div></div>
+        <div><div class="fl">Killzone</div><div style="margin-top:4px">${t.kz || '—'}</div></div>
+        <div><div class="fl">Échelle setup</div><div style="margin-top:4px">${t.echelle || t.tfa || '—'}</div></div>
+        <div><div class="fl">Daily profile</div><div style="margin-top:4px">${t.dp || '—'}</div></div>
+        <div><div class="fl">Résultat</div><div style="margin-top:4px">${t.pct != null ? (t.pct > 0 ? '+' : '') + t.pct + '%' : '—'}</div></div>
       </div>
       ${t.liq ? `<div style="margin-top:14px"><div class="fl">Liquidité visée</div><div style="margin-top:4px">${t.liq}</div></div>` : ''}
       ${acc ? `<div style="margin-top:14px"><div class="fl">Compte</div><div style="margin-top:4px">${acc.name}</div></div>` : ''}
@@ -1799,7 +1811,7 @@ function rowJ(t) {
     <td class="mono">${t.date}</td>
     <td class="fw7">${t.actif}</td>
     <td class="${sCl} fw7" style="font-size:12px">${t.sens}</td>
-    <td class="c-muted" style="font-size:11px">${t.setup === 'Setup 1 - Day' ? 'OB' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp'}</td>
+    <td class="c-muted" style="font-size:11px">${setupLabel(t)}</td>
     <td class="c-muted" style="font-size:11px">${t.kz || '—'}</td>
     <td class="mono c-muted" style="font-size:11px">${t.heure || '—'}</td>
     <td>${rrCell(t.rrr)}</td>
@@ -1821,10 +1833,10 @@ function rowBT(t) {
     <td class="mono">${t.date}</td>
     <td class="fw7">${t.actif}</td>
     <td class="${sCl} fw7" style="font-size:12px">${t.sens}</td>
-    <td class="c-muted" style="font-size:11px">${t.setup === 'Setup 1 - Day' ? 'OB' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp'}</td>
+    <td class="c-muted" style="font-size:11px">${setupLabel(t)}</td>
     <td class="c-muted" style="font-size:11px">${t.kz || '—'}</td>
-    <td class="c-muted mono" style="font-size:11px">${t.tfa || '—'}</td>
-    <td class="c-muted mono" style="font-size:11px">${t.tfe || '—'}</td>
+    <td class="c-muted mono" style="font-size:11px">${t.echelle || '—'}</td>
+    <td class="c-muted" style="font-size:11px">${t.dp || '—'}</td>
     <td class="mono c-muted" style="font-size:11px">${t.heure || '—'}</td>
     <td class="c-muted mono" style="font-size:11px">${t.rrc || '—'}R</td>
     <td>${rrCell(t.rrr)}</td>
@@ -1848,7 +1860,7 @@ function renderJ() { renderTable(trades.filter(t => t.mode === 'reel'), 'tbody-r
 
 // ─── BACKTEST ─────────────────────────────────────────────────────
 function renderBT() {
-  const day   = trades.filter(t => t.mode === 'backtest' && t.setup === 'Setup 1 - Day');
+  const day   = trades.filter(t => t.mode === 'backtest' && (t.setup === 'Setup 1 - Day' || t.setup === 'OB+AMD'));
   const scalp = trades.filter(t => t.mode === 'backtest' && (t.setup === 'Setup 2 - ROB' || t.setup === 'Setup 2 - Scalp'));
   const intra = trades.filter(t => t.mode === 'backtest' && t.setup === 'Setup 4 - Intraday');
 
@@ -1936,7 +1948,7 @@ function renderStats() {
   let list = statsFilters.has('all') ? trades : trades.filter(t => statsFilters.has(t.mode));
   if (!statsSetups.has('all')) {
     list = list.filter(t => {
-      if (statsSetups.has('day') && t.setup === 'Setup 1 - Day') return true;
+      if (statsSetups.has('day') && (t.setup === 'Setup 1 - Day' || t.setup === 'OB+AMD')) return true;
       if (statsSetups.has('rob') && (t.setup === 'Setup 2 - ROB' || t.setup === 'Setup 2 - Scalp')) return true;
       if (statsSetups.has('intra') && t.setup === 'Setup 4 - Intraday') return true;
       return false;
@@ -2047,7 +2059,7 @@ function computeAccountStats(acc) {
 
   ts.forEach(t => {
     const risk = (t.risque != null && t.risque !== '') ? parseFloat(t.risque) : 0;
-    const pnl = (t.gain != null && t.gain !== '') ? parseFloat(t.gain) : bal * (risk / 100) * t.rrr;
+    const pnl = (t.gain != null && t.gain !== '') ? parseFloat(t.gain) : (t.pct != null && t.pct !== '') ? bal * (parseFloat(t.pct) / 100) : bal * (risk / 100) * t.rrr;
     bal += pnl;
     curve.push({ date: t.date, balance: +bal.toFixed(2), pnl: +pnl.toFixed(2) });
     if (t.statut === 'TP') { wins++; winRRSum += t.rrr; winN++; }
@@ -2290,7 +2302,7 @@ function renderAccTradesTable(s) {
     const pnlCl = pnl >= 0 ? 'c-green' : 'c-red';
     const sB = t.statut === 'TP' ? 'b-tp' : t.statut === 'SL' ? 'b-sl' : 'b-be';
     const cB = t.cote === 'A+' ? 'b-ap' : t.cote === 'A' ? 'b-a' : 'b-b';
-    const setupLbl = t.setup === 'Setup 1 - Day' ? 'OB' : t.setup === 'Setup 2 - ROB' ? 'ROB' : t.setup === 'Setup 4 - Intraday' ? 'Intraday' : 'Scalp';
+    const setupLbl = setupLabel(t);
     return `<tr onclick="openTradeDetail(${t.id})" style="cursor:pointer">
       <td class="c-muted mono" style="font-size:11px">${t.id}</td>
       <td class="mono">${t.date}</td>

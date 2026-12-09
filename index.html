@@ -1116,7 +1116,7 @@ tr[onclick]:hover { background: var(--bg3); }
       <span class="modal-title" id="m-title">Ajouter un trade</span>
       <button class="modal-close" onclick="closeM()">&#x2715;</button>
     </div>
-    <input type="hidden" id="t-mode">
+    <input type="hidden" id="t-mode"><input type="hidden" id="t-cote">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="fg"><label class="fl">Date *</label><input type="date" class="fi" id="t-date"></div>
       <div class="fg"><label class="fl">Actif *</label>
@@ -1177,14 +1177,11 @@ tr[onclick]:hover { background: var(--bg3); }
       <div class="fg"><label class="fl">Résultat (%)</label><input type="number" class="fi" id="t-pct" step="0.01" placeholder="ex: 1.5 ou -0.5"></div>
       <div class="fg"><label class="fl">RR Cible</label><input type="number" class="fi" id="t-rrc" step="0.01" placeholder="2.00"></div>
       <div class="fg"><label class="fl">RR Réalisé *</label><input type="number" class="fi" id="t-rrr" step="0.01" placeholder="ex: 2.00 ou -1"></div>
-      <div class="fg"><label class="fl">Cote</label>
-        <select class="fs" id="t-cote">
-          <option value="A+">A+</option><option value="A">A</option><option value="B">B</option>
-        </select>
-      </div>
       <div class="fg"><label class="fl">Liquidité visée</label><input type="text" class="fi" id="t-liq" placeholder="PDL, London low..."></div>
-      <div class="fg"><label class="fl">Screenshot TF Analyse</label><input type="url" class="fi" id="t-ss-tfa" placeholder="https://tradingview.com/x/..."></div>
-      <div class="fg"><label class="fl">Screenshot TF Entrée</label><input type="url" class="fi" id="t-ss-tfe" placeholder="https://tradingview.com/x/..."></div>
+      <div class="fg"><label class="fl">Screenshot Daily</label><input type="url" class="fi" id="t-ss-d" placeholder="https://tradingview.com/x/..."></div>
+      <div class="fg"><label class="fl">Screenshot H4</label><input type="url" class="fi" id="t-ss-h4" placeholder="https://tradingview.com/x/..."></div>
+      <div class="fg"><label class="fl">Screenshot H1</label><input type="url" class="fi" id="t-ss-h1" placeholder="https://tradingview.com/x/..."></div>
+      <div class="fg"><label class="fl">Screenshot M15</label><input type="url" class="fi" id="t-ss-m15" placeholder="https://tradingview.com/x/..."></div>
       <div class="fg" id="fg-compte" style="display:none"><label class="fl">Compte</label>
         <select class="fs" id="t-account">
           <option value="">— Aucun —</option>
@@ -1539,10 +1536,12 @@ function openEditTrade(id) {
   document.getElementById('t-rrr').value = t.rrr != null ? t.rrr : '';
   document.getElementById('t-gain').value = t.gain != null ? t.gain : '';
   document.getElementById('t-statut').value = t.statut;
-  document.getElementById('t-cote').value = t.cote;
+  document.getElementById('t-cote').value = t.cote || '';
   document.getElementById('t-liq').value = t.liq || '';
-  document.getElementById('t-ss-tfa').value = t.ssTfa || t.ss || '';
-  document.getElementById('t-ss-tfe').value = t.ssTfe || '';
+  document.getElementById('t-ss-d').value = t.ssD || '';
+  document.getElementById('t-ss-h4').value = t.ssH4 || '';
+  document.getElementById('t-ss-h1').value = t.ssH1 || '';
+  document.getElementById('t-ss-m15').value = t.ssM15 || '';
   document.getElementById('t-com').value = t.com || '';
   document.getElementById('t-plan').value = t.planRespecte || '';
   document.getElementById('t-plan-com').value = t.planCom || '';
@@ -1568,7 +1567,7 @@ function openAdd(mode) {
   document.getElementById('t-mode').value = mode;
   document.getElementById('m-title').textContent = mode === 'reel' ? 'Nouveau trade réel' : 'Nouveau backtest';
   document.getElementById('t-date').value = new Date().toISOString().split('T')[0];
-  ['t-rrc','t-rrr','t-gain','t-pct','t-com','t-ss-tfa','t-ss-tfe','t-liq','t-plan-com'].forEach(id => document.getElementById(id).value = '');
+  ['t-rrc','t-rrr','t-gain','t-pct','t-com','t-ss-d','t-ss-h4','t-ss-h1','t-ss-m15','t-liq','t-plan-com','t-cote'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('t-plan').value = '';
   togglePlanCom();
   const isReel = mode === 'reel';
@@ -1615,8 +1614,10 @@ function saveT() {
     statut: document.getElementById('t-statut').value,
     cote: document.getElementById('t-cote').value,
     liq: document.getElementById('t-liq').value,
-    ssTfa: document.getElementById('t-ss-tfa').value,
-    ssTfe: document.getElementById('t-ss-tfe').value,
+    ssD: document.getElementById('t-ss-d').value,
+    ssH4: document.getElementById('t-ss-h4').value,
+    ssH1: document.getElementById('t-ss-h1').value,
+    ssM15: document.getElementById('t-ss-m15').value,
     com: document.getElementById('t-com').value,
     planRespecte: document.getElementById('t-plan').value,
     planCom: document.getElementById('t-plan').value === 'non' ? document.getElementById('t-plan-com').value : '',
@@ -1745,7 +1746,8 @@ function renderTradeDetail(t) {
       <a class="btn btn-primary btn-sm" style="margin-top:10px" href="${safe}" target="_blank" rel="noopener">Ouvrir ${label} &#8599;</a>
     </div>`;
   }
-  shotEl.innerHTML = (ssTfaVal || ssTfeVal) ? (tdShotBlock('TF Analyse', ssTfaVal) + tdShotBlock('TF Entrée', ssTfeVal)) : `<div class="c-muted">Aucun screenshot enregistré pour ce trade</div>`;
+  const shots = [['Daily', t.ssD], ['H4', t.ssH4], ['H1', t.ssH1], ['M15', t.ssM15]];
+  shotEl.innerHTML = shots.some(x => x[1]) ? shots.map(x => tdShotBlock(x[0], x[1] || '')).join('') : `<div class="c-muted">Aucun screenshot enregistré pour ce trade</div>`;
 
   document.getElementById('td-info').innerHTML = `
     <div class="sh" style="margin-bottom:20px;align-items:flex-start">
@@ -1809,7 +1811,7 @@ function rowJ(t) {
   const sCl = t.sens === 'Achat' ? 'c-green' : 'c-red';
   const sB  = isWin(t) ? 'b-tp' : isLoss(t) ? 'b-sl' : 'b-be';
   const cB  = t.cote === 'A+' ? 'b-ap' : t.cote === 'A' ? 'b-a' : 'b-b';
-  const ssLink = t.ssTfa || t.ssTfe || t.ss;
+  const ssLink = t.ssD || t.ssH4 || t.ssH1 || t.ssM15;
   const ss  = ssLink ? `<a href="${ssLink}" target="_blank" onclick="event.stopPropagation()" style="color:var(--accent);text-decoration:none;font-size:11px">Capture</a> ` : '';
   return `<tr onclick="openTradeDetail(${t.id})" style="cursor:pointer">
     <td class="c-muted mono" style="font-size:11px">${t.id}</td>
@@ -1831,7 +1833,7 @@ function rowBT(t) {
   const sCl = t.sens === 'Achat' ? 'c-green' : 'c-red';
   const sB  = isWin(t) ? 'b-tp' : isLoss(t) ? 'b-sl' : 'b-be';
   const cB  = t.cote === 'A+' ? 'b-ap' : t.cote === 'A' ? 'b-a' : 'b-b';
-  const ssLink = t.ssTfa || t.ssTfe || t.ss;
+  const ssLink = t.ssD || t.ssH4 || t.ssH1 || t.ssM15;
   const ss  = ssLink ? `<a href="${ssLink}" target="_blank" style="color:var(--accent);text-decoration:none;font-size:11px">Capture</a> ` : '';
   return `<tr>
     <td class="c-muted mono" style="font-size:11px">${t.id}</td>

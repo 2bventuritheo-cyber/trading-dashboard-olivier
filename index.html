@@ -1168,7 +1168,7 @@ tr[onclick]:hover { background: var(--bg3); }
         </select>
       </div>
       <div class="fg"><label class="fl">Gain / Perte réel ($)</label><input type="number" class="fi" id="t-gain" step="0.01" placeholder="ex: 150 ou -80" oninput="autoRR()">
-        <div style="font-size:10px;color:var(--muted);margin-top:6px">Optionnel — si rempli, remplace le calcul via RR pour l'accumulation sur les comptes et le backtest (prend en compte le spread)</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px">Montant exact gagné ou perdu, repris tel quel (aucun spread ajouté) pour le RR et le solde du compte</div>
       </div>
       <div class="fg"><label class="fl">Statut</label>
         <select class="fs" id="t-statut">
@@ -1599,7 +1599,8 @@ function autoRR() {
   const gain = document.getElementById('t-gain').value;
   const pct  = document.getElementById('t-pct').value;
   const accId = document.getElementById('t-account').value;
-  const acc = accId !== '' ? accounts.find(a => a.id === parseInt(accId)) : null;
+  // compte choisi, sinon le seul compte existant
+  const acc = accId !== '' ? accounts.find(a => a.id === parseInt(accId)) : (accounts.length === 1 ? accounts[0] : null);
   const riskIn = parseFloat(document.getElementById('t-risque').value);
   const risk = riskIn > 0 ? riskIn : (acc && acc.defaultRisk) || 0.5;
   let rr = null, txt = '';
@@ -1607,11 +1608,11 @@ function autoRR() {
     const riskUsd = acc.size * risk / 100;
     rr = parseFloat(gain) / riskUsd;
     txt = `${gain} $ ÷ ${riskUsd.toFixed(2)} $ risqués (${risk}% de ${acc.size} $)`;
+  } else if (gain !== '') {
+    txt = 'Choisis un compte pour calculer le RR à partir du gain en $';
   } else if (pct !== '') {
     rr = parseFloat(pct) / risk;
     txt = `${pct}% ÷ ${risk}% de risque`;
-  } else if (gain !== '') {
-    txt = 'Choisis un compte pour calculer le RR à partir du gain en $';
   }
   if (rr != null && isFinite(rr)) document.getElementById('t-rrr').value = rr.toFixed(2);
   if (hint) hint.textContent = txt;

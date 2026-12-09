@@ -1656,7 +1656,7 @@ function saveT() {
     amelio: document.getElementById('t-amelio').value,
     planRespecte: document.getElementById('t-plan').value,
     planCom: document.getElementById('t-plan').value === 'non' ? document.getElementById('t-plan-com').value : '',
-    accountId: accVal !== '' ? parseInt(accVal) : null,
+    accountId: accVal !== '' ? parseInt(accVal) : (mode === 'reel' && accounts.length === 1 ? accounts[0].id : null),
     risque: riskVal !== '' ? parseFloat(riskVal) : null,
     gain: gainVal !== '' ? parseFloat(gainVal) : null,
   };
